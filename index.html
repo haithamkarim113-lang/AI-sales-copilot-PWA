@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sales Co-Pilot" />
@@ -41,7 +42,7 @@
 
     .app-shell {
       width: 100%;
-      max-width: 780px;
+      max-width: 900px;
       height: 100dvh;
       background: var(--card);
       display: flex;
@@ -159,7 +160,7 @@
     .messages {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -169,24 +170,34 @@
     .msg-row {
       display: flex;
       flex-direction: column;
-      max-width: 88%;
+      width: 100%;
     }
 
     .msg-row.user {
-      align-self: flex-start; /* RTL start = right */
+      align-items: flex-start; /* يمين في RTL */
+    }
+
+    .msg-row.user .bubble {
+      max-width: 78%;
     }
 
     .msg-row.bot {
-      align-self: flex-end; /* RTL end = left */
-      max-width: 94%;
+      align-items: flex-start; /* يمين أيضاً لسهولة القراءة والـ RTL */
+    }
+
+    .msg-row.bot .bubble {
+      width: 100%;
+      max-width: 100%;
     }
 
     .bubble {
-      padding: 12px 14px;
+      padding: 12px 15px;
       border-radius: 14px;
       font-size: 13.5px;
-      line-height: 1.7;
+      line-height: 1.65;
       word-break: break-word;
+      text-align: right;
+      direction: rtl;
     }
 
     .msg-row.user .bubble {
@@ -216,7 +227,7 @@
     }
 
     .bot-bullet {
-      margin: 4px 6px;
+      margin: 3px 6px;
     }
 
     .bot-draft {
@@ -401,7 +412,6 @@
         .replace(/\r\n/g, "\n")
         .trim();
 
-      // Convert markdown bold
       clean = clean.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\*\*/g, "");
 
       const lines = clean.split("\n");
@@ -410,7 +420,7 @@
       for (let line of lines) {
         const trimmed = line.trim();
         if (!trimmed) {
-          html += '<div style="height:6px;"></div>';
+          html += '<div style="height:4px;"></div>';
           continue;
         }
         if (/^#{1,4}\s*/.test(trimmed)) {
@@ -580,7 +590,6 @@
       );
     });
 
-    // Restore or greet
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
     if (saved.length > 0) {
       saved.forEach((m) => appendMessage(m.role, m.raw, m.time, false));
@@ -593,7 +602,6 @@
       );
     }
 
-    // PWA Install Prompt
     let deferredPrompt;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -609,7 +617,6 @@
       installBtn.style.display = "none";
     });
 
-    // Register Service Worker
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
