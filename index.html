@@ -3,167 +3,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#065f46" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="لمعي" />
-  <title>لمعي | LAM3I — Your AI Sales Supervisor</title>
+  <title>لمعي | LAM3I - Your AI Sales Supervisor</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="LAM3I_Mobile_Icon_1024.png" />
   <link rel="apple-touch-icon" href="LAM3I_Mobile_Icon_1024.png" />
-  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b462b" />
   <style>
     :root {
-      --bg: #eef4f1;
+      --primary: #0b462b;
+      --primary-light: #13633e;
+      --accent: #10b981;
+      --bg: #f3f6f4;
       --card: #ffffff;
-      --primary: #064e3b;
-      --primary-dark: #022c22;
-      --accent: #059669;
-      --accent-soft: #ecfdf5;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --user-bg: #064e3b;
-      --user-text: #ffffff;
-      --bot-bg: #f8fafc;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, sans-serif;
     }
 
     body {
       margin: 0;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100dvh;
       display: flex;
-      justify-content: center;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 900px;
-      height: 100dvh;
-      background: var(--card);
-      display: flex;
       flex-direction: column;
-      box-shadow: 0 10px 35px rgba(6, 78, 59, 0.08);
+      overflow: hidden;
     }
 
-    /* Header */
-    .header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #ffffff;
-      padding: 10px 16px;
+    /* ================= LOGIN SCREEN ================= */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #07331f 0%, #0b462b 60%, #13633e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .login-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      object-fit: cover;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(11, 70, 43, 0.2);
+    }
+
+    .login-card h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .login-card p.subtitle {
+      margin: 4px 0 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .form-group {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+
+    .login-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .login-error {
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    /* ================= APP HEADER ================= */
+    #app-container {
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
     }
 
-    .brand-logo-wrap {
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 4px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 44px;
-      max-width: 210px;
-      flex-shrink: 0;
-    }
-
-    .brand-logo-img {
-      max-height: 36px;
-      max-width: 100%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      display: block;
-    }
-
-    .brand-icon-img {
-      width: 38px;
-      height: 38px;
+    .brand img {
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       object-fit: cover;
-      flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #fff;
     }
 
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 14.5px;
+    .brand-info h2 {
+      margin: 0;
+      font-size: 16px;
       font-weight: 700;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .brand-sub {
+    .brand-info span {
       font-size: 11px;
-      color: #d1fae5;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      opacity: 0.85;
+      display: block;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-shrink: 0;
     }
 
-    .btn-ghost {
+    .user-badge {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 5px 10px;
+      border-radius: 20px;
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-btn {
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 6px 10px;
+      border-radius: 10px;
       font-size: 12px;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    .btn-ghost:hover {
+    .header-btn:hover {
       background: rgba(255, 255, 255, 0.24);
     }
 
-    #installBtn {
-      display: none;
-      background: #10b981;
-      border-color: #34d399;
-      color: #022c22;
-      font-weight: 700;
-    }
-
-    /* Quick Prompts */
+    /* ================= QUICK PROMPTS ================= */
     .quick-prompts {
-      padding: 10px 14px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
       display: flex;
       gap: 8px;
+      padding: 10px 14px;
       overflow-x: auto;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
       scrollbar-width: none;
-      flex-shrink: 0;
     }
 
     .quick-prompts::-webkit-scrollbar {
@@ -171,514 +231,363 @@
     }
 
     .chip {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
       white-space: nowrap;
+      background: #f8faf9;
+      border: 1px solid #d1fae5;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.15s;
     }
 
     .chip:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--primary);
+      background: #ecfdf5;
     }
 
-    /* Messages */
-    .messages {
+    /* ================= CHAT AREA ================= */
+    #chat-box {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      background: #ffffff;
+      gap: 12px;
     }
 
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-    }
-
-    .msg-row.user {
-      align-items: flex-start;
-    }
-
-    .msg-row.user .bubble {
-      max-width: 78%;
-    }
-
-    .msg-row.bot {
-      align-items: flex-start;
-    }
-
-    .msg-row.bot .bubble {
-      width: 100%;
-      max-width: 100%;
-    }
-
-    .bubble {
+    .msg {
+      max-width: 85%;
       padding: 12px 15px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      line-height: 1.65;
-      word-break: break-word;
-      text-align: right;
-      direction: rtl;
-    }
-
-    .msg-row.user .bubble {
-      background: var(--user-bg);
-      color: var(--user-text);
-      border-top-right-radius: 4px;
-    }
-
-    .msg-row.bot .bubble {
-      background: var(--bot-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-top-left-radius: 4px;
-    }
-
-    .bot-heading {
-      font-weight: 700;
+      border-radius: 16px;
       font-size: 14px;
-      color: var(--primary);
-      margin: 10px 0 6px;
-      padding-right: 8px;
-      border-right: 3px solid var(--accent);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
     }
 
-    .bot-heading:first-child {
-      margin-top: 0;
-    }
-
-    .bot-bullet {
-      margin: 3px 6px;
-    }
-
-    .bot-draft {
-      margin: 8px 0;
-      padding: 10px 12px;
+    .msg.bot {
+      align-self: flex-start;
       background: #ffffff;
-      border: 1px dashed #94a3b8;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #0f172a;
+      border: 1px solid var(--border);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-left-radius: 4px;
     }
 
     .msg-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-      padding: 0 4px;
+      font-size: 10px;
+      opacity: 0.65;
+      margin-top: 6px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
     }
 
     .copy-btn {
       background: none;
       border: none;
-      color: var(--accent);
+      color: var(--primary);
       font-size: 11px;
       cursor: pointer;
       padding: 0;
       font-weight: 600;
     }
 
-    /* Typing */
-    .typing {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 10px 14px;
-      background: var(--bot-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      animation: bounce 1.2s infinite ease-in-out;
-    }
-
-    .dot:nth-child(2) { animation-delay: 0.15s; }
-    .dot:nth-child(3) { animation-delay: 0.3s; }
-
-    @keyframes bounce {
-      0%, 80%, 100% { transform: scale(0.65); opacity: 0.5; }
-      40% { transform: scale(1); opacity: 1; }
-    }
-
-    /* Input Bar */
+    /* ================= INPUT BAR ================= */
     .input-area {
-      padding: 10px 12px;
+      background: #ffffff;
+      padding: 10px 14px;
       border-top: 1px solid var(--border);
-      background: #f8fafc;
       display: flex;
       gap: 8px;
-      align-items: flex-end;
-      flex-shrink: 0;
+      align-items: center;
     }
 
-    textarea {
+    #user-input {
       flex: 1;
-      resize: none;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 13.5px;
-      line-height: 1.45;
-      max-height: 120px;
-      background: #ffffff;
-      color: var(--text);
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      font-size: 14px;
       outline: none;
     }
 
-    textarea:focus {
-      border-color: var(--accent);
+    #user-input:focus {
+      border-color: var(--primary);
     }
 
-    .send-btn {
-      background: var(--accent);
-      color: #ffffff;
+    #send-btn {
+      background: var(--primary);
+      color: #fff;
       border: none;
-      border-radius: 12px;
-      padding: 0 18px;
-      height: 42px;
-      font-size: 13.5px;
-      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .send-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    @media (max-width: 520px) {
-      .brand-logo-wrap {
-        max-width: 155px;
-        height: 38px;
-        padding: 3px 8px;
-      }
-      .brand-title {
-        font-size: 13px;
-      }
-      .brand-sub {
-        display: none;
-      }
+    #send-btn:disabled {
+      opacity: 0.6;
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="header">
-      <div class="brand">
-        <img
-          src="LAM3I_Mobile_Icon_1024.png"
-          alt="أيقونة لمعي"
-          class="brand-icon-img"
-        />
-        <div class="brand-logo-wrap">
-          <img
-            src="LAM3I_App_Logo.png"
-            alt="لمعي | LAM3I"
-            class="brand-logo-img"
-          />
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="login-screen">
+    <div class="login-card">
+      <img src="LAM3I_Mobile_Icon_1024.png" alt="LAM3I" class="login-logo" />
+      <h1>لمعي | LAM3I</h1>
+      <p class="subtitle">Your AI Sales Supervisor</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">البريد الإلكتروني</label>
+          <input type="email" id="login-email" placeholder="name@company.com" required />
         </div>
-        <div class="brand-text">
-          <div class="brand-title">لمعي | LAM3I</div>
-          <div class="brand-sub">Your AI Sales Supervisor</div>
+        <div class="form-group">
+          <label for="login-password">كلمة المرور</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="login-btn" id="login-submit">تسجيل الدخول</button>
+        <div class="login-error" id="login-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MAIN CHAT APP ================= -->
+  <div id="app-container">
+    <header>
+      <div class="brand">
+        <img src="LAM3I_Mobile_Icon_1024.png" alt="LAM3I" />
+        <div class="brand-info">
+          <h2>لمعي | LAM3I</h2>
+          <span>Your AI Sales Supervisor</span>
         </div>
       </div>
       <div class="header-actions">
-        <button id="installBtn" class="btn-ghost" type="button">تثبيت التطبيق</button>
-        <button id="clearBtn" class="btn-ghost" type="button">محادثة جديدة</button>
+        <span class="user-badge" id="user-display"></span>
+        <button class="header-btn" onclick="resetChat()">محادثة جديدة</button>
+        <button class="header-btn" onclick="logout()">خروج</button>
       </div>
+    </header>
+
+    <div class="quick-prompts">
+      <button class="chip" onclick="sendQuick('ما هي الصفقات المتأخرة حالياً؟')">الصفقات المتأخرة</button>
+      <button class="chip" onclick="sendQuick('اعطني ملخص البايبلاين وقيمة الصفقات')">ملخص البايبلاين</button>
+      <button class="chip" onclick="sendQuick('من العملاء الذين تجاوزوا 24 ساعة بدون متابعة؟')">تجاوز الـ 24 ساعة</button>
+      <button class="chip" onclick="sendQuick('قيّم أداء فريق المبيعات بناءً على البيانات')">أداء الفريق</button>
+      <button class="chip" onclick="sendQuick('اكتب مسودة رسالة متابعة لأهم صفقة مفتوحة')">مسودة متابعة</button>
     </div>
 
-    <div class="quick-prompts" id="quickPrompts">
-      <button class="chip" data-q="إيه الصفقات المتأخرة أو المعرضة للخطر دلوقتي؟">الصفقات المتأخرة</button>
-      <button class="chip" data-q="إجمالي قيمة البايبلاين النشط كام وإيه ملخص الحالة الآن؟">ملخص البايبلاين</button>
-      <button class="chip" data-q="مين الليدز الجديدة اللي عدّى عليها أكتر من 24 ساعة بدون تواصل؟">تجاوز الـ 24 ساعة</button>
-      <button class="chip" data-q="قيّم أداء فريق المبيعات حالياً ومين محتاج متابعة فورية؟">أداء الفريق</button>
-      <button class="chip" data-q="اكتب لي مسودة رسالة متابعة جاهزة لأهم صفقة متأخرة.">مسودة متابعة</button>
+    <div id="chat-box"></div>
+
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="اسأل لمعي عن عميل، صفقة، تأخير، أو اطلب مسودة رسالة..." />
+      <button id="send-btn" onclick="sendMessage()">إرسال</button>
     </div>
-
-    <div class="messages" id="messages"></div>
-
-    <form class="input-area" id="chatForm">
-      <textarea
-        id="promptInput"
-        rows="1"
-        placeholder="اسأل لمعي عن عميل، صفقة، تأخير، أو اطلب مسودة رسالة..."
-        required
-      ></textarea>
-      <button class="send-btn" id="sendBtn" type="submit">إرسال</button>
-    </form>
   </div>
 
   <script>
     const WEBHOOK_URL = "https://salescopilot.app.n8n.cloud/webhook/sales-copilot-chat";
-    const STORAGE_KEY_SESSION = "lam3i_sales_session_id";
-    const STORAGE_KEY_HISTORY = "lam3i_sales_history";
 
-    const messagesEl = document.getElementById("messages");
-    const formEl = document.getElementById("chatForm");
-    const inputEl = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const clearBtn = document.getElementById("clearBtn");
-    const installBtn = document.getElementById("installBtn");
+    const loginScreen = document.getElementById("login-screen");
+    const appContainer = document.getElementById("app-container");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const loginSubmit = document.getElementById("login-submit");
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const userDisplay = document.getElementById("user-display");
 
-    function getOrCreateSessionId() {
-      let sid = localStorage.getItem(STORAGE_KEY_SESSION);
+    function getAuthUser() {
+      try {
+        return JSON.parse(localStorage.getItem("lam3i_auth_user"));
+      } catch {
+        return null;
+      }
+    }
+
+    function getSessionId() {
+      let sid = localStorage.getItem("lam3i_sales_session_id");
       if (!sid) {
-        sid = "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-        localStorage.setItem(STORAGE_KEY_SESSION, sid);
+        sid = "sess_" + Date.now() + "_" + Math.random().toString(36).substring(2, 8);
+        localStorage.setItem("lam3i_sales_session_id", sid);
       }
       return sid;
     }
 
-    let sessionId = getOrCreateSessionId();
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatBotReply(rawText) {
-      let clean = String(rawText || "")
-        .replace(/\\n/g, "\n")
-        .replace(/\r\n/g, "\n")
-        .trim();
-
-      clean = clean.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\*\*/g, "");
-
-      const lines = clean.split("\n");
-      let html = "";
-
-      for (let line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) {
-          html += '<div style="height:4px;"></div>';
-          continue;
+    function initApp() {
+      const user = getAuthUser();
+      if (user && user.email) {
+        loginScreen.style.display = "none";
+        appContainer.style.display = "flex";
+        userDisplay.textContent = user.clientName || user.email;
+        if (chatBox.children.length === 0) {
+          addMessage(
+            `أهلاً بك يا ${user.clientName || "فندم"} في لمعي | LAM3I.\nاسألني عن حالة البايبلاين، الصفقات المتأخرة، أداء فريق المبيعات، أو اطلب مني صياغة متابعة لأي عميل.`,
+            "bot"
+          );
         }
-        if (/^#{1,4}\s*/.test(trimmed)) {
-          const headingText = trimmed.replace(/^#{1,4}\s*/, "");
-          html += `<div class="bot-heading">${escapeHtml(headingText).replace(/&lt;strong&gt;(.*?)&lt;\/strong&gt;/g, "<strong>$1</strong>")}</div>`;
-        } else if (/^[-•*]\s+/.test(trimmed)) {
-          const itemText = trimmed.replace(/^[-•*]\s+/, "");
-          if (/مسودة|واتساب|إيميل|رسالة/i.test(itemText)) {
-            html += `<div class="bot-draft">${escapeHtml(itemText).replace(/&lt;strong&gt;(.*?)&lt;\/strong&gt;/g, "<strong>$1</strong>")}</div>`;
-          } else {
-            html += `<div class="bot-bullet">• ${escapeHtml(itemText).replace(/&lt;strong&gt;(.*?)&lt;\/strong&gt;/g, "<strong>$1</strong>")}</div>`;
-          }
-        } else {
-          html += `<div>${escapeHtml(trimmed).replace(/&lt;strong&gt;(.*?)&lt;\/strong&gt;/g, "<strong>$1</strong>")}</div>`;
-        }
-      }
-
-      return html;
-    }
-
-    function saveHistory() {
-      const items = [];
-      messagesEl.querySelectorAll(".msg-row[data-role]").forEach((row) => {
-        items.push({
-          role: row.dataset.role,
-          raw: row.dataset.raw || "",
-          time: row.dataset.time || ""
-        });
-      });
-      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(items.slice(-30)));
-    }
-
-    function appendMessage(role, rawText, timeStr = null, shouldSave = true) {
-      const now = timeStr || new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
-      const row = document.createElement("div");
-      row.className = `msg-row ${role}`;
-      row.dataset.role = role;
-      row.dataset.raw = rawText;
-      row.dataset.time = now;
-
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-
-      if (role === "user") {
-        bubble.textContent = rawText;
       } else {
-        bubble.innerHTML = formatBotReply(rawText);
+        loginScreen.style.display = "flex";
+        appContainer.style.display = "none";
       }
-
-      const meta = document.createElement("div");
-      meta.className = "msg-meta";
-      meta.innerHTML = `<span>${escapeHtml(now)}</span>`;
-
-      if (role === "bot") {
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "copy-btn";
-        copyBtn.textContent = "نسخ الرد";
-        copyBtn.addEventListener("click", () => {
-          navigator.clipboard.writeText(rawText).then(() => {
-            copyBtn.textContent = "تم النسخ ✓";
-            setTimeout(() => (copyBtn.textContent = "نسخ الرد"), 1500);
-          });
-        });
-        meta.appendChild(copyBtn);
-      }
-
-      row.appendChild(bubble);
-      row.appendChild(meta);
-      messagesEl.appendChild(row);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-
-      if (shouldSave) saveHistory();
     }
 
-    function showTyping() {
-      const wrap = document.createElement("div");
-      wrap.className = "msg-row bot";
-      wrap.id = "typingIndicator";
-      wrap.innerHTML = `
-        <div class="typing">
-          <span>لمعي يراجع البيانات ويجهز الرد</span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-        </div>
-      `;
-      messagesEl.appendChild(wrap);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
+    // ================= LOGIN HANDLER =================
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.style.display = "none";
+      loginSubmit.disabled = true;
+      loginSubmit.textContent = "جاري التحقق...";
 
-    function hideTyping() {
-      const el = document.getElementById("typingIndicator");
-      if (el) el.remove();
-    }
-
-    async function sendPrompt(text) {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-
-      appendMessage("user", trimmed);
-      inputEl.value = "";
-      inputEl.style.height = "auto";
-      sendBtn.disabled = true;
-      showTyping();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value.trim();
 
       try {
         const res = await fetch(WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: trimmed,
-            sessionId: sessionId
+            action: "login",
+            email: email,
+            password: password
           })
         });
 
-        const data = await res.json().catch(() => ({}));
-        hideTyping();
+        const data = await res.json();
 
-        const reply =
-          data.reply ||
-          data.output ||
-          data.text ||
-          data.message ||
-          (Array.isArray(data) && (data[0]?.reply || data[0]?.output || data[0]?.text)) ||
-          "تم استلام الطلب بنجاح ولكن لم يظهر نص رد محدد.";
-
-        appendMessage("bot", String(reply));
+        if (data.authorized === true) {
+          localStorage.setItem(
+            "lam3i_auth_user",
+            JSON.stringify({
+              email: email,
+              clientName: data.clientName || "",
+              companyName: data.companyName || "",
+              role: data.role || "tester",
+              token: data.token || password
+            })
+          );
+          initApp();
+        } else {
+          loginError.textContent = data.message || "بيانات الدخول غير صحيحة أو الحساب غير مفعّل.";
+          loginError.style.display = "block";
+        }
       } catch (err) {
-        hideTyping();
-        appendMessage("bot", "تعذر الاتصال بالخادم حالياً. تأكد أن الـ Workflow مفعّل (Active) في n8n وأن إعدادات الـ CORS والـ Webhook مضبوطة.");
+        loginError.textContent = "تعذّر الاتصال بالسيرفر، تأكد من الإنترنت أو رابط الـ Webhook.";
+        loginError.style.display = "block";
+      } finally {
+        loginSubmit.disabled = false;
+        loginSubmit.textContent = "تسجيل الدخول";
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem("lam3i_auth_user");
+      localStorage.removeItem("lam3i_sales_session_id");
+      chatBox.innerHTML = "";
+      initApp();
+    }
+
+    function resetChat() {
+      localStorage.removeItem("lam3i_sales_session_id");
+      chatBox.innerHTML = "";
+      const user = getAuthUser();
+      addMessage(
+        `تم بدء جلسة جديدة يا ${user?.clientName || "فندم"}. كيف أساعدك في متابعة المبيعات الآن؟`,
+        "bot"
+      );
+    }
+
+    function addMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+
+      if (sender === "bot") {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const time = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "نسخ الرد";
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(text);
+          copyBtn.textContent = "تم النسخ ✓";
+          setTimeout(() => (copyBtn.textContent = "نسخ الرد"), 1500);
+        };
+        meta.innerHTML = `<span>${time}</span>`;
+        meta.appendChild(copyBtn);
+        div.appendChild(meta);
+      }
+
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    function sendQuick(text) {
+      userInput.value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      const user = getAuthUser();
+      if (!text || !user) return;
+
+      addMessage(text, "user");
+      userInput.value = "";
+      sendBtn.disabled = true;
+
+      const loadingMsg = addMessage("لمعي يراجع البيانات...", "bot");
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "chat",
+            message: text,
+            sessionId: getSessionId(),
+            userEmail: user.email,
+            token: user.token
+          })
+        });
+
+        const data = await res.json();
+        loadingMsg.remove();
+
+        if (data.unauthorized) {
+          logout();
+          return;
+        }
+
+        const reply = data.reply || data.output || data.text || "لم يصل رد واضح من السيرفر.";
+        addMessage(reply, "bot");
+      } catch (err) {
+        loadingMsg.remove();
+        addMessage("حدث خطأ أثناء الاتصال بالسيرفر. حاول مرة أخرى.", "bot");
       } finally {
         sendBtn.disabled = false;
-        inputEl.focus();
+        userInput.focus();
       }
     }
 
-    formEl.addEventListener("submit", (e) => {
-      e.preventDefault();
-      sendPrompt(inputEl.value);
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
     });
 
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendPrompt(inputEl.value);
-      }
-    });
-
-    inputEl.addEventListener("input", () => {
-      inputEl.style.height = "auto";
-      inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
-    });
-
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => sendPrompt(chip.dataset.q));
-    });
-
-    clearBtn.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY_HISTORY);
-      sessionId = "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-      localStorage.setItem(STORAGE_KEY_SESSION, sessionId);
-      messagesEl.innerHTML = "";
-      appendMessage(
-        "bot",
-        "أهلاً بك في **لمعي | LAM3I** (Your AI Sales Supervisor).\nاسألني عن حالة البايبلاين، الصفقات المتأخرة، أداء فريق المبيعات، أو اطلب مني صياغة متابعة لأي عميل."
-      );
-    });
-
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
-    if (saved.length > 0) {
-      saved.forEach((m) => appendMessage(m.role, m.raw, m.time, false));
-    } else {
-      appendMessage(
-        "bot",
-        "أهلاً بك في **لمعي | LAM3I** (Your AI Sales Supervisor).\nاسألني عن حالة البايبلاين، الصفقات المتأخرة، أداء فريق المبيعات، أو اطلب مني صياغة متابعة لأي عميل.",
-        null,
-        false
-      );
-    }
-
-    let deferredPrompt;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = "inline-block";
-    });
-
-    installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.style.display = "none";
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
+    initApp();
   </script>
 </body>
 </html>
