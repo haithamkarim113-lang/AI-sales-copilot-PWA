@@ -425,6 +425,33 @@
       return sid;
     }
 
+    function extractReplyText(rawData) {
+      const payload = Array.isArray(rawData) ? rawData[0] : rawData;
+      if (!payload || typeof payload !== "object") {
+        return typeof payload === "string" && payload.trim() ? payload.trim() : null;
+      }
+
+      const candidates = [
+        payload.reply,
+        payload.output,
+        payload.text,
+        payload.response,
+        payload.message,
+        payload.answer,
+        payload.data?.reply,
+        payload.data?.output,
+        payload.data?.text,
+        payload.data?.response
+      ];
+
+      for (const item of candidates) {
+        if (typeof item === "string" && item.trim()) {
+          return item.trim();
+        }
+      }
+      return null;
+    }
+
     function initApp() {
       const user = getAuthUser();
       if (user && user.email) {
@@ -464,22 +491,26 @@
           })
         });
 
-        const data = await res.json();
+        const raw = await res.json();
+        const data = Array.isArray(raw) ? raw[0] : raw;
 
-        if (data.authorized === true) {
+        if (data && data.authorized === true) {
           localStorage.setItem(
             "lam3i_auth_user",
             JSON.stringify({
               email: email,
-              clientName: data.clientName || "",
-              companyName: data.companyName || "",
+              password: password,
+              clientName: data.clientName || data.client_name || "",
+              companyName: data.companyName || data.company_name || "",
+              sheetId: data.sheetId || data.sheet_id || "",
+              sheetTabName: data.sheetTabName || data.sheet_tab_name || "Leads",
               role: data.role || "tester",
               token: data.token || password
             })
           );
           initApp();
         } else {
-          loginError.textContent = data.message || "بيانات الدخول غير صحيحة أو الحساب غير مفعّل.";
+          loginError.textContent = (data && data.message) || "بيانات الدخول غير صحيحة أو الحساب غير مفعّل.";
           loginError.style.display = "block";
         }
       } catch (err) {
@@ -558,21 +589,27 @@
           body: JSON.stringify({
             action: "chat",
             message: text,
+            chatInput: text,
             sessionId: getSessionId(),
+            email: user.email,
             userEmail: user.email,
-            token: user.token
+            password: user.password || user.token,
+            token: user.token || user.password,
+            sheetId: user.sheetId || "",
+            sheetTabName: user.sheetTabName || "Leads"
           })
         });
 
-        const data = await res.json();
+        const raw = await res.json();
+        const data = Array.isArray(raw) ? raw[0] : raw;
         loadingMsg.remove();
 
-        if (data.unauthorized) {
+        if (!res.ok || (data && (data.unauthorized === true || data.authorized === false))) {
           logout();
           return;
         }
 
-        const reply = data.reply || data.output || data.text || "لم يصل رد واضح من السيرفر.";
+        const reply = extractReplyText(raw) || "لم يصل رد واضح من السيرفر.";
         addMessage(reply, "bot");
       } catch (err) {
         loadingMsg.remove();
