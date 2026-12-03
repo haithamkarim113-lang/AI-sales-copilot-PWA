@@ -1,21 +1,27 @@
 {
-  "name": "AI Sales Co-Pilot",
-  "short_name": "Sales Co-Pilot",
-  "description": "مساعد المبيعات التفاعلي الذكي لمتابعة الصفقات والأداء والرسائل",
-  "start_url": "./index.html",
-  "scope": "./",
+  "name": "لمعي | LAM3I",
+  "short_name": "لمعي",
+  "description": "Your AI Sales Supervisor — مساعد المبيعات التفاعلي الذكي",
+  "start_url": "/AI-sales-copilot-PWA/",
+  "scope": "/AI-sales-copilot-PWA/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#064e3b",
+  "theme_color": "#065f46",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "https://haithamkarim113-lang.github.io/AI-sales-copilot-PWA/index.html",
+      "src": "LAM3I_Mobile_Icon_1024.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "LAM3I_Mobile_Icon_1024.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
