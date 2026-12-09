@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+backups/
+imports/
+credentials/
+.n8n/
+*.sqlite*
+*.db
+*.db-*
+*.pem
+*.key
+salescopilot-workflows.zip
+*-AI_Sales_Manager_Co_Pilot_MVP.json
