@@ -2,13 +2,47 @@
 import http.client, json, os, secrets, socket, ssl, sys, threading
 from pathlib import Path
 from waitress import serve as listen
-from werkzeug.serving import make_server
+from werkzeug.serving import ThreadedWSGIServer
 
 os.umask(0o077)
 qa=Path(sys.argv[1]).resolve()
 root=qa/'accept'
 sys.path.insert(0,str(qa/'candidate'))
 import auth, gateway as g, serve
+
+class PrivateTLSServer(ThreadedWSGIServer):
+    """Keep the loopback accept thread independent of TLS client progress."""
+
+    def __init__(self, app, tls):
+        self.handshakes = threading.BoundedSemaphore(8)
+        # Leave the listening socket plain. Only negotiated sockets reach WSGI.
+        super().__init__('127.0.0.1', 9444, app)
+        self.ssl_context = tls
+
+    def process_request(self, request, client_address):
+        if not self.handshakes.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.handshakes.release()
+            request.close()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        with request:
+            try:
+                request.settimeout(5)
+                secure = self.ssl_context.wrap_socket(request, server_side=True)
+            except OSError:
+                # wrap_socket closes its SSL socket on timeout or TLS failure.
+                return
+            finally:
+                self.handshakes.release()
+            with secure:
+                secure.settimeout(None)
+                super().process_request_thread(secure, client_address)
 
 def request(path,route,body,headers):
     c=http.client.HTTPConnection('localhost',timeout=48)
@@ -65,7 +99,7 @@ def main():
     tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.minimum_version=ssl.TLSVersion.TLSv1_2
     tls.load_cert_chain(root/'cert.pem',root/'key.pem')
-    make_server('127.0.0.1',9444,serve.browser(),threaded=True,ssl_context=tls).serve_forever()
+    PrivateTLSServer(serve.browser(), tls).serve_forever()
 
 if __name__=='__main__':
     if '--probe' in sys.argv:
