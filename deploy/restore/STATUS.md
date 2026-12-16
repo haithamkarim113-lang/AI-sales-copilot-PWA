@@ -1,14 +1,21 @@
 # Private staging restoration
 
+## Owner-approved restoration baseline — December 16, 2026
+
+The owner confirmed that the original n8n Cloud account has had no changes since the backup was provided. The owner selected the verified local encrypted snapshot identified below as the restoration baseline and waived further Cloud reconciliation. Independent reconciliation against the original Cloud workspace was not performed. The no-change statement comes from the owner.
+
+Restoration, integration, testing and browser acceptance proceed independently of the trial account and its expiration. The isolated candidate uses self-hosted n8n and the approved synthetic dataset. This decision does not authorize a staging cutover, production activation, customer access or email delivery.
+
+
 ## Phase 1 — 2026-12-16
 
 Online SQLite snapshot encrypted with AES-256-GCM. Separate owner-only recovery key on the same host. Decrypted into memory-backed storage and verified equality, integrity, foreign keys and node credential references. SHA-256 of ciphertext is 6391874f46c7d401713e33e0765e61bbbd81c2303a1444dc27e69d6c518316fa.
 
-Three unpublished workflows (13, 2 and 20 nodes), five credential records, two empty staging tables. Connector IDs match local SQLite. Independent trial export, off-host key custody and provider authorization remain outstanding. No claim of Cloud completeness. Never commit backup material.
+Three unpublished workflows (13, 2 and 20 nodes), five credential records, two empty staging tables. Connector IDs match local SQLite. At this checkpoint provider authorization had not yet been tested. Off-host key custody remains unverified. Never commit backup material.
 
 ## Recovery comparison
 
-The December 10 SQLite copy and the encrypted snapshot have identical node definitions and connections for the MVP and Sheets test. Keep both. The older database contains six workflow history entries versus three in the newer one. Neither older database inspected contained the two staging tables. All five credentials decrypted offline. Token presence does not demonstrate current authorization. No prior independent trial inventory or table export was located. Do not close the trial based on this evidence alone.
+The December 10 SQLite copy and the encrypted snapshot have identical node definitions and connections for the MVP and Sheets test. Keep both. The older database contains six workflow history entries versus three in the newer one. Neither older database inspected contained the two staging tables. All five credentials decrypted offline. Token presence does not demonstrate current authorization. No prior independent trial inventory or table export was located.
 
 ## Phases 2 and 3
 
@@ -55,4 +62,4 @@ The first rapid sequence reached the provider's 8,000 token/minute limit. Smalle
 
 Final mobile Chromium run over loopback HTTPS with a pinned certificate key, December 16 UTC. Six HTTP 200 responses. Verified 17 open leads over 24 hours with one ambiguous prior-day contact, 19 open deals worth EGP 1,425,000, rep 1 leading total and rep 2 leading won value, an unsent draft for the highest open deal at EGP 120,000, and free text reporting 24 total deals worth EGP 2,100,000. Delay is a follow-up proxy because due dates are absent. Secure cookies, invalid internal key rejection, unauthenticated access rejection, forged tenant rejection, demo-b fixture separation and logout passed. Browser checks use temporary credentials, never the existing staging accounts.
 
-The candidate is temporary. Its user unit has a 23-hour limit and the QA container has a 24-hour limit. For early rollback stop only the candidate user unit and remove only the acceptance container after verifying its dedicated IPC mount. No staging switch is required. The connected inventory still matches the self-hosted IDs. A separate original Cloud inventory is outstanding.
+The candidate is temporary. Its user unit has a 23-hour limit and the QA container has a 24-hour limit. For early rollback stop only the candidate user unit and remove only the acceptance container after verifying its dedicated IPC mount. No staging switch is required. The connected inventory still matches the self-hosted IDs. The owner closed the Cloud comparison requirement as recorded above.
