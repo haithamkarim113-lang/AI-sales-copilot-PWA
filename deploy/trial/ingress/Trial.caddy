@@ -1,0 +1,60 @@
+trial-lam3i.172-238-105-230.sslip.io {
+	header {
+		Strict-Transport-Security max-age=2592000
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		-Server
+	}
+	@tracked {
+		method GET HEAD
+		path / /index.html /template.xlsx
+		expression `{http.request.uri.query}.matches("(?i)^(?:(?:utm_[a-z0-9_]+|fbclid|gclid|dclid|msclkid|igshid|mc_cid|mc_eid|srsltid|wbraid|gbraid|twclid|ttclid|_gl|_ga|yclid)=[^&]*&?)+$")`
+	}
+	rewrite @tracked {path}?
+	@trial path / /index.html /client.js /manifest.json /sw.js /icon-192.png /icon-512.png /LAM3I_App_Logo.png /LAM3I_Mobile_Icon_1024.png /api/login /api/chat /api/logout /template.xlsx /healthz
+	handle @trial {
+		request_body {
+			max_size 16KB
+		}
+		reverse_proxy 127.0.0.1:9450 {
+			header_up X-Real-IP {remote_host}
+			header_up -Forwarded
+			transport http {
+				response_header_timeout 55s
+			}
+		}
+	}
+	handle {
+		respond 404
+	}
+}
+
+admin-lam3i.172-238-105-230.sslip.io {
+	header {
+		Strict-Transport-Security max-age=2592000
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		-Server
+	}
+	@tracked {
+		method GET HEAD
+		path / /template.xlsx
+		expression `{http.request.uri.query}.matches("(?i)^(?:(?:utm_[a-z0-9_]+|fbclid|gclid|dclid|msclkid|igshid|mc_cid|mc_eid|srsltid|wbraid|gbraid|twclid|ttclid|_gl|_ga|yclid)=[^&]*&?)+$")`
+	}
+	rewrite @tracked {path}?
+	@owner path / /login /manage /template.xlsx
+	handle @owner {
+		request_body {
+			max_size 2120KB
+		}
+		reverse_proxy 127.0.0.1:9452 {
+			header_up X-Real-IP {remote_host}
+			header_up -Forwarded
+		}
+	}
+	handle {
+		respond 404
+	}
+}

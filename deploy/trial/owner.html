@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LAM3I · Trial administration</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;background:#f3f6f5;color:#142f29;padding:24px;font:16px/1.5 system-ui}header,form,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}section,aside{background:white;border:1px solid #d5e0dc;padding:22px;border-radius:16px;margin:18px 0}h1{font-size:24px}h2{font-size:20px;margin:0}p,small{color:#46625a}a{color:#08634b}button,input,select{max-width:100%;border-radius:8px;padding:10px;font:inherit;border:1px solid #c0d0cc;background:white}input{flex:1;min-width:170px}button{cursor:pointer;color:#fff;background:#06634c;border:none}button:hover{background:#053e31}aside{background:#d7f9e9;overflow-wrap:anywhere}code{user-select:all;display:block;font-size:18px}.danger{background:#972f2f;color:white}details,.line{margin-top:16px;border-top:1px solid #d5e0dc;padding-top:14px}summary{cursor:pointer;font-weight:600}form{margin:8px 0}small{display:block}b{overflow-wrap:anywhere}
+</style>
+<header><h1>LAM3I · Customer trials</h1>{% if owner %}<form method="post" action="/manage"><a href="/template.xlsx">Download Excel template</a><button name="action" value="logout">Sign out</button></form>{% endif %}</header>
+{% if not owner and remote %}
+<section style="max-width:500px;margin:6vh auto">
+{% if error_text %}<aside role="alert">{{error_text}}</aside>{% endif %}
+{% if seed %}
+<h2>Set up your owner account</h2>
+<p>In your authenticator app add a time-based account named LAM3I. Enter this secret key manually. Keep it private.</p>
+<code style="overflow-wrap:anywhere">{{seed}}</code>
+{% else %}<h2>Owner sign-in</h2>{% endif %}
+<form method="post" action="/login" style="display:grid;margin:20px 0">
+{% if seed %}<input type="hidden" name="nonce" value="{{nonce}}">{% endif %}
+<label for="mail">Email</label><input id="mail" type="email" name="email" autocomplete="username" required>
+<label for="pw">Password{% if seed %} · 15 characters minimum{% endif %}</label>
+<input id="pw" type="password" name="password" autocomplete="{{'new-password' if seed else 'current-password'}}" minlength="15" maxlength="256" required>
+{% if seed %}<label for="confirm">Repeat password</label><input id="confirm" type="password" name="confirm" autocomplete="new-password" required>{% endif %}
+<label for="otp">Authenticator code</label><input id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required>
+<button name="action" value="{{'enroll' if seed else 'login'}}">{{'Activate account' if seed else 'Sign in'}}</button></form>
+{% if not seed %}<details><summary>First-time owner setup</summary>
+<form method="post" action="/login"><input type="password" name="invite" placeholder="Private setup code" autocomplete="off" required><button name="action" value="setup">Continue</button></form></details>{% endif %}
+</section>
+{% elif not owner %}<section><h2>Owner sign-in</h2><p>Enter the one-use code from your private SSH session.</p><form method="post" action="/login"><input name="code" type="password" placeholder="Owner code" autocomplete="off" required><button>Sign in</button></form></section>
+{% else %}
+{% if msg %}<aside class="{{'danger' if error else ''}}">{{msg}}{% if secret %}<br>Copy this password now for <b>{{email}}</b>. Send it privately.<code>{{secret}}</code><a href="/">Dismiss</a>{% endif %}</aside>{% endif %}
+<section><h2>New customer</h2><form method="post" action="/manage"><input name="name" placeholder="Customer name" required><input type="email" name="email" placeholder="First user email" required><button name="action" value="create">Create customer</button></form>
+<small>Each customer has a separate dataset. Users within a customer share it. Importing data signs those users out.</small></section>
+{% macro mode() %}<select name="mode"><option value="update">Update by Lead ID</option><option value="replace">Replace all rows</option></select>{% endmacro %}
+{% for id,name,s,users in customers %}
+<section><div class="row"><h2>{{name}}</h2><b>{{s.count}} leads</b></div>
+<p>{{s.source or 'No data imported'}} · {{s.updated or 'Awaiting first import'}}</p>
+{% for uid,email,active in users %}<form method="post" action="/manage"><input type="hidden" name="tenant" value="{{id}}"><input type="hidden" name="uid" value="{{uid}}"><b>{{email}}</b> · {{'Active' if active else 'Inactive'}} <button name="action" value="{{'deactivate' if active else 'activate'}}">{{'Deactivate' if active else 'Activate'}}</button><button name="action" value="reset">Reset password</button></form>{% endfor %}
+<form method="post" action="/manage"><input type="hidden" name="tenant" value="{{id}}"><input type="email" name="email" placeholder="Additional user email" required><button name="action" value="add">Add user</button></form>
+<div class="line"><small>Use the 12 template headers. Up to 2,000 rows and 2 MiB per file. Use the Leads tab.</small>
+<form enctype="multipart/form-data" method="post" action="/manage"><input type="hidden" name="tenant" value="{{id}}"><input required type="file" name="file" accept=".xlsx,.csv">{{mode()}}<button name="action" value="upload">Import file</button></form>
+<form method="post" action="/manage"><input type="hidden" name="tenant" value="{{id}}"><input required name="sheet" value="{{s.sheet}}" placeholder="Google Sheet URL or ID">{{mode()}}<button name="action" value="google">Import from Sheets</button></form>
+<small>Share the sheet with the authorized reader first. Import again to refresh. Update keeps unmatched rows.</small></div>
+<details><summary>Delete data or customer</summary><form method="post" action="/manage"><input type="hidden" name="tenant" value="{{id}}"><input required name="confirm" placeholder="Exact customer name"><button class="danger" name="action" value="clear">Clear data and mapping</button><button class="danger" name="action" value="delete">Delete customer and users</button></form></details>
+</section>{% endfor %}{% endif %}<script>{{submit_js|safe}}</script></html>
